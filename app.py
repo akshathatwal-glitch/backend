@@ -252,7 +252,7 @@ def generate_plan():
                 continue
 
             needs = loc.get("needs", {})
-            total_req = sum(int(v) for v in needs.values())
+            total_req = sum(int(v or 0) for v in needs.values())
 
             if total_req > 0:
                 valid_locations.append(loc)
@@ -277,7 +277,7 @@ def generate_plan():
         priorities = []
         for loc in valid_locations:
             needs = loc.get("needs", {})
-            total_req = sum(int(v) for v in needs.values())
+            total_req = sum(int(v or 0) for v in needs.values())
 
             # --- STRATEGY-BASED PRIORITY CALCULATION ---
             # Default Welfare = Volume of resources (proxy for people served)
@@ -527,3 +527,4 @@ def generate_plan():
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(debug=True, port=5000)
+
