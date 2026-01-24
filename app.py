@@ -204,18 +204,40 @@ def generate_plan():
         #
         # --- 0. Resolve Depot FIRST ---
         depot_data = data.get("depot", {})
-        if depot_data and "lat" in depot_data:
+        if depot_data and "lat" in depot_data and "lon" in depot_data:
             depot = depot_data
+        # Priority 2: Use first valid location's region (offset slightly)
+        elif raw_locations and len(raw_locations) > 0:
+            first_loc = raw_locations[0]
+            depot = {
+                "lat": first_loc.get("lat", 0.0) - 0.05,  # Offset 5km south
+                "lon": first_loc.get("lon", 0.0) - 0.05,  # Offset 5km west
+                "name": "Regional Distribution Center",
+            }
+        # Priority 3: Calculate centroid of all locations
+        elif raw_locations and len(raw_locations) >= 2:
+            avg_lat = sum(loc.get("lat", 0) for loc in raw_locations) / len(
+                raw_locations
+            )
+            avg_lon = sum(loc.get("lon", 0) for loc in raw_locations) / len(
+                raw_locations
+            )
+            depot = {
+                "lat": avg_lat,
+                "lon": avg_lon,
+                "name": "Central Distribution Hub",
+            }
+        # Priority 4: Generic neutral location (NOT Delhi)
         else:
             depot = {
-                "lat": raw_locations[0]["lat"] if raw_locations else 28.61,
-                "lon": raw_locations[0]["lon"] if raw_locations else 77.23,
+                "lat": 0.0,
+                "lon": 0.0,
                 "name": "Main Distribution Center",
             }
 
         depot_lat = depot.get("lat")
         depot_lon = depot.get("lon")
-
+        logging.info(f"Depot resolved: {depot['name']} at ({depot_lat}, {depot_lon})")
         # --- 1. Filter Valid Locations (EXCLUDING DEPOT) ---
         valid_locations = []
 
